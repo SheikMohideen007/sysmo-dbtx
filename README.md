@@ -1,4 +1,4 @@
-# super_dbtx
+# sysmo_dbtx
 
 A powerful, lightweight, and developer‑friendly **SQLite Database Utility Package** for Flutter.
 Designed to simplify database management, boost productivity, and provide clean abstraction layers over **Sqflite**.
@@ -7,7 +7,7 @@ Designed to simplify database management, boost productivity, and provide clean 
 
 ## 🚀 About the Package
 
-`super_dbtx` is a utility‑driven database toolkit created for Flutter developers who want:
+`sysmo_dbtx` is a utility‑driven database toolkit created for Flutter developers who want:
 
 - Clean and readable database code
 - Reusable helpers for CRUD operations
@@ -19,10 +19,10 @@ It wraps around **Sqflite** and unlocks a smoother way to handle local storage o
 
 ---
 
-## 💡 Why super_dbtx?
+## 💡 Why sysmo_dbtx?
 
 Managing raw SQL queries and boilerplate can get messy.
-`super_dbtx` solves that by offering:
+`sysmo_dbtx` solves that by offering:
 
 ### ✔ Structured DB Utilities
 
@@ -69,17 +69,17 @@ Add the dependency in your pubspec.yaml:
 
 ```
 dependencies:
-  super_dbtx: ^1.0.0
+  sysmo_dbtx: ^1.0.0
 ```
 
 Then import:
-`import 'package:super_dbtx/super_dbtx.dart';`
+`import 'package:sysmo_dbtx/sysmo_dbtx.dart';`
 
 ## 📁 Package Architecture Diagram
 
 ```
 lib/
-├── super_dbtx.dart # Public API exports
+├── sysmo_dbtx.dart # Public API exports
 └── src/
 ├── crud/                      # Repository + Query builders
 │ ├── base_crud_repo.dart
@@ -191,7 +191,7 @@ print(users.first.name); // Sheik
 ## 🤝 Contributing
 
 Feel free to raise issues or submit pull requests at:
-👉 **GitHub Repo:** [https://github.com/SheikMohideen007/super_dbtx](https://github.com/SheikMohideen007/super_dbtx)
+👉 **GitHub Repo:** [https://github.com/SheikMohideen007/sysmo_dbtx](https://github.com/SheikMohideen007/sysmo_dbtx)
 
 ---
 
