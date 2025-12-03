@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:sysmo_dbtx/super_dbtx.dart';
+import 'package:sysmo_dbtx/sysmo_dbtx.dart';
 import 'db_logger.dart';
 
 class DBUtils {

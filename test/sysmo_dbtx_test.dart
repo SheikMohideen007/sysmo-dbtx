@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 // import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sysmo_dbtx/super_dbtx.dart';
+import 'package:sysmo_dbtx/sysmo_dbtx.dart';
 
 class UserModel {
   final int? id;
