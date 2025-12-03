@@ -22,6 +22,7 @@ class DBInitializer {
    */
 
   /// Pure function – does NOT store instance — returns fresh SuperDatabase
+  /// Throws DBOpenException on failure
   static Future<SuperDatabase> init({
     required String dbPath,
     required int version,
@@ -67,13 +68,11 @@ class DBInitializer {
     }
   }
 
-  // to get a database path
+  /// To get a database path
   static Future<String> databasePath(String dbName) async {
     final base = await getDatabasesPath();
     return join(base, dbName);
   }
-
-  // Need to write for closing the DB
 }
 
 

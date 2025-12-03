@@ -2,8 +2,9 @@ import 'dart:io';
 import 'package:sysmo_dbtx/sysmo_dbtx.dart';
 import 'db_logger.dart';
 
+// Utility class for common DB operations
 class DBUtils {
-  // Drop all tables provided by tableNames
+  /// Drop all tables provided by tableNames
   static Future<void> dropAll(SuperDatabase db, List<String> tableNames) async {
     try {
       for (final t in tableNames) {
@@ -16,7 +17,7 @@ class DBUtils {
     }
   }
 
-  // Check if table exists in the database
+  /// Check if table exists in the database
   static Future<bool> tableExists(SuperDatabase db, String tableName) async {
     try {
       final result = await db.raw.rawQuery(
@@ -30,7 +31,7 @@ class DBUtils {
     }
   }
 
-  // Drop table if exists
+  /// Drop table if exists
   static Future<void> dropTable(SuperDatabase db, String tableName) async {
     if (!isValidIdentifier(tableName)) {
       throw DBQueryException("Invalid table name: $tableName");
@@ -45,13 +46,28 @@ class DBUtils {
     }
   }
 
-  // to avoid a SQL injection via table or column names.
+  /// Get all user-defined table names in the database
+  static Future<List<String>> getTables(SuperDatabase sdb) async {
+    try {
+      final result = await sdb.raw.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';",
+      );
+
+      // Extract only the table names
+      return result.map((row) => row['name'] as String).toList();
+    } catch (e) {
+      DBLogger.error('getTables error: $e');
+      throw DBQueryException('Failed to fetch table list: $e');
+    }
+  }
+
+  /// To avoid a SQL injection via table or column names.
   static bool isValidIdentifier(String name) {
     final regex = RegExp(r'^[a-zA-Z_][a-zA-Z0-9_]*$');
     return regex.hasMatch(name);
   }
 
-  // Checking a DB Size
+  /// Checking a DB Size
   static Future<int> getSuperDatabaseSize(String dbPath) async {
     try {
       final file = File(dbPath);
@@ -64,7 +80,7 @@ class DBUtils {
     }
   }
 
-  // to shrink a size of Db after deleted a multiple rows.
+  /// to shrink a size of Db after deleted a multiple rows.
   static Future<void> vacuum(SuperDatabase db) async {
     try {
       await db.raw.execute('VACUUM');
@@ -74,7 +90,7 @@ class DBUtils {
     }
   }
 
-  // to fetch all the table names
+  /// To fetch all the table names
   static Future<List<String>> fetchTableNames(SuperDatabase db) async {
     try {
       final result = await db.raw.rawQuery(
@@ -86,7 +102,7 @@ class DBUtils {
     }
   }
 
-  // to delete all rows but keep table structure
+  /// To delete all rows but keep table structure
   static Future<void> clearTable(SuperDatabase db, String tableName) async {
     if (!isValidIdentifier(tableName)) {
       throw DBQueryException("Invalid table name: $tableName");
@@ -99,7 +115,7 @@ class DBUtils {
     }
   }
 
-  // to count rows for ANY table
+  /// To count rows for ANY table
   static Future<int> getRowCount(SuperDatabase db, String tableName) async {
     try {
       final result = await db.raw.rawQuery(
@@ -111,7 +127,7 @@ class DBUtils {
     }
   }
 
-  // drop + recreate (Schema resets)
+  /// drop + recreate (Schema resets)
   static Future<void> recreateTable(
     SuperDatabase db,
     String tableName,
@@ -121,12 +137,12 @@ class DBUtils {
     await db.raw.execute(createSql);
   }
 
-  // to check a DB path.
+  /// To check a DB path.
   static Future<String> getDBPath(SuperDatabase db) async {
     return db.raw.path;
   }
 
-  // to get a column's related data
+  /// To get a column's related data
   static Future<List<String>> getTableColumns(
     SuperDatabase db,
     String tableName,
@@ -139,7 +155,18 @@ class DBUtils {
     }
   }
 
-  // For Altering a thing in the table //
+  /// For Altering a thing in the table
+  /// ❌ Sqflite does NOT support these (because SQLite does NOT):
+  /// ❌ DROP COLUMN
+  /// ❌ ALTER COLUMN TYPE
+  /// ❌ MODIFY COLUMN
+  /// ❌ Change constraints on existing columns
+  /// SQLite simply does not support these natively.
+  /// For these, we must:
+  /// create new temp table
+  /// copy data
+  /// drop old table
+  /// rename new table
 
   // to Add new column to a table
   static Future<void> addColumn(
@@ -161,7 +188,7 @@ class DBUtils {
     }
   }
 
-  // to rename a table
+  /// to rename a table
   static Future<void> renameTable(
     SuperDatabase db,
     String oldName,
@@ -179,13 +206,13 @@ class DBUtils {
     }
   }
 
-  // to rename a column in the table
+  /// to rename a column in the table
   static Future<void> renameColumn(
     SuperDatabase db,
-    String tableName,
-    String oldColumn,
-    String newColumn,
-  ) async {
+    String tableName, {
+    required String oldColumn,
+    required String newColumn,
+  }) async {
     try {
       await db.raw.execute(
         'ALTER TABLE $tableName RENAME COLUMN $oldColumn TO $newColumn',

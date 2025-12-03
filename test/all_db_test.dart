@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sysmo_dbtx/super_dbtx.dart';
+import 'package:sysmo_dbtx/src/db/db_logger.dart';
+import 'package:sysmo_dbtx/sysmo_dbtx.dart';
 
 class UserModel {
   final int? id;
@@ -47,6 +48,85 @@ void main() {
 
   tearDown(() async {
     await sdb.close();
+  });
+
+  group("SuperDatabase", () {
+    test("wraps raw Database safely", () async {
+      expect(ssdb.isOpen, true);
+
+      await sdb.close();
+    });
+
+    test("execute query through raw database works", () async {
+      await ssdb.raw.execute("CREATE TABLE test(id INTEGER)");
+
+      final result = await ssdb.raw.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table'",
+      );
+
+      expect(result.isNotEmpty, true);
+
+      await ssdb.close();
+    });
+  });
+
+  group("DBInitializer", () {
+    test("initialize should create database successfully", () async {
+      ssdb = await DBInitializer.init(
+        dbPath: 'test_init.db',
+        version: 1,
+        createQueries: ["CREATE TABLE test(id INTEGER)"],
+      );
+
+      expect(ssdb.isOpen, true);
+      await ssdb.close();
+    });
+
+    test('DBInitializer.databasePath returns valid path', () async {
+      final path = await DBInitializer.databasePath('sample.db');
+      expect(path.endsWith('sample.db'), true);
+    });
+    test("initialize throws DBOpenException for failure", () async {
+      try {
+        await DBInitializer.init(
+          dbPath: '/invalid/path/my.db',
+          version: 1,
+          createQueries: ["NONE"],
+        );
+      } catch (e) {
+        expect(e, isA<DBOpenException>());
+      }
+    });
+  });
+
+  group("DBLogger", () {
+    test("logInfo should not throw error", () {
+      expect(() => DBLogger.info("Test info"), returnsNormally);
+    });
+
+    test("logError should not throw error", () {
+      expect(() => DBLogger.error("Test error"), returnsNormally);
+    });
+  });
+
+  group('DB Exceptions', () {
+    test('DBException should contain message', () {
+      final e = DBException('Error occurred');
+      expect(e.message, 'Error occurred');
+      expect(e.toString(), contains('DBException'));
+    });
+
+    test('DBOpenException should extend DBException', () {
+      final e = DBOpenException('Failed to open');
+      expect(e, isA<DBException>());
+      expect(e.message, 'Failed to open');
+    });
+
+    test('DBQueryException should extend DBException', () {
+      final e = DBQueryException('Query failed');
+      expect(e, isA<DBException>());
+      expect(e.message, 'Query failed');
+    });
   });
 
   test('tableExists after create', () async {
@@ -159,8 +239,30 @@ void main() {
     expect(cols.contains('age'), true);
 
     // rename column (if supported)
-    await DBUtils.renameColumn(ssdb, 'users', 'age', 'years');
+    await DBUtils.renameColumn(
+      ssdb,
+      'users',
+      oldColumn: 'age',
+      newColumn: 'years',
+    );
     cols = await DBUtils.getTableColumns(ssdb, 'users');
     expect(cols.contains('years') || cols.contains('age'), true);
+  });
+
+  test('DBUtils.renameTable renames a table successfully', () async {
+    // ensure original table exists
+    expect(await DBUtils.tableExists(ssdb, 'users'), true);
+
+    // Rename 'users' → 'people'
+    await DBUtils.renameTable(ssdb, 'users', 'people');
+
+    // New table should exist
+    expect(await DBUtils.tableExists(ssdb, 'people'), true);
+
+    // Old table should NOT exist
+    expect(await DBUtils.tableExists(ssdb, 'users'), false);
+
+    // rename it back so other tests continue normally
+    await DBUtils.renameTable(ssdb, 'people', 'users');
   });
 }

@@ -163,7 +163,7 @@ class BaseCrudRepo<T> implements CrudRepo<T> {
     });
   }
 
-  //checks whether the entry for the id is exist or not
+  /// Checks whether the entry for the id is exist or not
   Future<bool> exists({required int id}) async {
     return await safeExec(() async {
       final result = await db.raw.query(
@@ -177,7 +177,7 @@ class BaseCrudRepo<T> implements CrudRepo<T> {
     });
   }
 
-  // getting total count
+  /// To get a total count of rows in the table
   Future<int> count() async {
     return await safeExec(() async {
       final result = await db.raw.rawQuery(

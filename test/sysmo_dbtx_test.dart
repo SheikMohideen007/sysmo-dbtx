@@ -133,6 +133,29 @@ void main() {
     final c = await repo.count();
     expect(c, 5);
   });
+  test('DBUtils.getTables returns list of tables', () async {
+    final tables = await DBUtils.getTables(sdb);
+    expect(tables.contains('users'), true);
+  });
+
+  test('DBUtils.getTableColumns returns columns', () async {
+    final cols = await DBUtils.getTableColumns(sdb, 'users');
+    expect(cols.contains('id'), true);
+    expect(cols.contains('name'), true);
+  });
+
+  test('safe executor returns value', () async {
+    final result = await safeExec(() async => 5);
+    expect(result, 5);
+  });
+
+  test('safe executor wraps exceptions', () async {
+    try {
+      await safeExec(() => throw Exception("Fail"));
+    } catch (e) {
+      expect(e, isA<DBException>());
+    }
+  });
 
   test('Drop table using DBUtils', () async {
     expect(await DBUtils.tableExists(sdb, 'users'), true);

@@ -1,9 +1,9 @@
 name: sysmo_dbtx
 description: "Sysmo DBTX is a powerful and lightweight wrapper over Sqflite that provides a fully structured repository pattern, safe database execution, schema utilities, table/column operations, migrations, logging, bulk inserts, pagination, and SQLCipher encryption support. It simplifies SQLite usage in Flutter with a clean and production-ready architecture."
 version: 0.0.1
-homepage: https://github.com/SheikMohideen007/super_dbtx
-repository: https://github.com/SheikMohideen007/super_dbtx
-issue_tracker: https://github.com/SheikMohideen007/super_dbtx/issues
+homepage: https://github.com/SheikMohideen007/sysmo-dbtx
+repository: https://github.com/SheikMohideen007/sysmo-dbtx
+issue_tracker: https://github.com/SheikMohideen007/sysmo-dbtx/issues
 
 environment:
   sdk: ^3.9.2
